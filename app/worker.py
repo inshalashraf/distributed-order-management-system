@@ -19,6 +19,8 @@ def publish_batch():
     connection = pika.BlockingConnection(pika.URLParameters(settings.rabbitmq_url))
     channel = connection.channel()
     channel.exchange_declare(exchange="orders", exchange_type="topic", durable=True)
+    channel.queue_declare(queue="order-events", durable=True)
+    channel.queue_bind(exchange="orders", queue="order-events", routing_key="order.*")
     channel.confirm_delivery()
     count = 0
     try:
