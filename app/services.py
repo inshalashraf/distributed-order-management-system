@@ -1,8 +1,10 @@
 import json
 from decimal import Decimal
+
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+
 from app.models import IdempotencyRecord, Order, OrderItem, OutboxEvent, Product
 
 class InventoryConflict(Exception):
