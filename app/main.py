@@ -73,12 +73,12 @@ def create_product(payload: ProductCreate, db: Annotated[Session, Depends(get_db
 
 @app.get("/api/v1/products", response_model=list[ProductRead], tags=["products"])
 def list_products(limit: int = Query(100, ge=1, le=200), offset: int = Query(0, ge=0),
-    db: Session = Depends(get_db)):
+    db: Annotated[Session, Depends(get_db)]):
     return db.scalars(select(Product).order_by(Product.id).offset(offset).limit(limit)).all()
 
 
 @app.get("/api/v1/products/{product_id}", response_model=ProductRead, tags=["products"])
-def get_product(product_id: int, db: Session = Depends(get_db)):
+def get_product(product_id: int, db: Annotated[Session, Depends(get_db)]):
     cache = _cache()
     key = f"product:{product_id}"
     if cache:
@@ -95,7 +95,7 @@ def get_product(product_id: int, db: Session = Depends(get_db)):
 
 
 @app.patch("/api/v1/products/{product_id}/stock", response_model=ProductRead, tags=["products"])
-def increase_stock(product_id: int, payload: StockAdjustment, db: Session = Depends(get_db)):
+def increase_stock(product_id: int, payload: StockAdjustment, db: Annotated[Session, Depends(get_db)]):
     product = adjust_stock(db, product_id, payload.quantity)
     if product is None:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -109,7 +109,7 @@ def increase_stock(product_id: int, payload: StockAdjustment, db: Session = Depe
 def place_order(
     payload: OrderCreate,
     idempotency_key: str = Header(alias="Idempotency-Key", min_length=8, max_length=128),
-    db: Session = Depends(get_db),
+    db: Annotated[Session, Depends(get_db)],
 ):
     try:
         order, _created = create_order(
@@ -129,12 +129,12 @@ def place_order(
 
 @app.get("/api/v1/orders", response_model=list[OrderRead], tags=["orders"])
 def list_orders(limit: int = Query(100, ge=1, le=200), offset: int = Query(0, ge=0),
-    db: Session = Depends(get_db)):
+    db: Annotated[Session, Depends(get_db)]):
     return db.scalars(select(Order).order_by(Order.id.desc()).offset(offset).limit(limit)).all()
 
 
 @app.get("/api/v1/orders/{order_id}", response_model=OrderRead, tags=["orders"])
-def get_order(order_id: int, db: Session = Depends(get_db)):
+def get_order(order_id: int, db: Annotated[Session, Depends(get_db)]):
     order = db.get(Order, order_id)
     if order is None:
         raise HTTPException(status_code=404, detail="Order not found")
