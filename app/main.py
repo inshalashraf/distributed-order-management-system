@@ -1,5 +1,6 @@
-from contextlib import asynccontextmanager
 import json
+from contextlib import asynccontextmanager
+from typing import Annotated
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
 from sqlalchemy import select, text
@@ -58,7 +59,7 @@ def health():
 
 
 @app.post("/api/v1/products", response_model=ProductRead, status_code=status.HTTP_201_CREATED, tags=["products"])
-def create_product(payload: ProductCreate, db: Session = Depends(get_db)):
+def create_product(payload: ProductCreate, db: Annotated[Session, Depends(get_db)]):
     product = Product(**payload.model_dump())
     db.add(product)
     try:
