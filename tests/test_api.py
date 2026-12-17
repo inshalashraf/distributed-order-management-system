@@ -93,6 +93,33 @@ def test_idempotent_retry_does_not_reserve_twice(client):
     assert client.get(f"/api/v1/products/{product['id']}").json()["stock"] == 2
 
 
+def test_order_and_outbox_commit_together(client, session_factory):
+    product = make_product(client)
+    response = client.post(
+        "/api/v1/orders",
+        headers={"Idempotency-Key": "outbox-atomic-key"},
+        json={"items": [{"product_id": product["id"], "quantity": 1}]},
+    )
+    assert response.status_code == 201
+    order_id = response.json()["id"]
+
+    with session_factory() as db:
+        order = db.scalar(select(Order).where(Order.id == order_id))
+        idempotency = db.scalar(
+            select(IdempotencyRecord).where(IdempotencyRecord.key == "outbox-atomic-key")
+        )
+        event = db.scalar(
+            select(OutboxEvent).where(OutboxEvent.event_key == f"order.created:{order_id}")
+        )
+
+    assert order is not None
+    assert idempotency is not None
+    assert idempotency.order_id == order_id
+    assert event is not None
+    assert event.status == "pending"
+    assert '"event_type":"order.created"' in event.payload
+
+
 def test_insufficient_stock_rolls_back_order(client):
     product = make_product(client, stock=1)
     response = client.post(
