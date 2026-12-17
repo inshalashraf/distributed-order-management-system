@@ -1,6 +1,6 @@
 from sqlalchemy import select
 
-from app.models import IdempotencyRecord, Order, OutboxEvent, Product
+from app.models import IdempotencyRecord, Order, OutboxEvent
 
 
 def make_product(client, sku="SKU-1", stock=5, price="12.50"):
