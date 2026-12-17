@@ -72,8 +72,11 @@ def create_product(payload: ProductCreate, db: Annotated[Session, Depends(get_db
 
 
 @app.get("/api/v1/products", response_model=list[ProductRead], tags=["products"])
-def list_products(limit: int = Query(100, ge=1, le=200), offset: int = Query(0, ge=0),
-    db: Annotated[Session, Depends(get_db)]):
+def list_products(
+    db: Annotated[Session, Depends(get_db)],
+    limit: int = Query(100, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+):
     return db.scalars(select(Product).order_by(Product.id).offset(offset).limit(limit)).all()
 
 
@@ -108,8 +111,8 @@ def increase_stock(product_id: int, payload: StockAdjustment, db: Annotated[Sess
 @app.post("/api/v1/orders", response_model=OrderRead, status_code=status.HTTP_201_CREATED, tags=["orders"])
 def place_order(
     payload: OrderCreate,
-    idempotency_key: str = Header(alias="Idempotency-Key", min_length=8, max_length=128),
     db: Annotated[Session, Depends(get_db)],
+    idempotency_key: str = Header(alias="Idempotency-Key", min_length=8, max_length=128),
 ):
     try:
         order, _created = create_order(
@@ -128,8 +131,11 @@ def place_order(
 
 
 @app.get("/api/v1/orders", response_model=list[OrderRead], tags=["orders"])
-def list_orders(limit: int = Query(100, ge=1, le=200), offset: int = Query(0, ge=0),
-    db: Annotated[Session, Depends(get_db)]):
+def list_orders(
+    db: Annotated[Session, Depends(get_db)],
+    limit: int = Query(100, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+):
     return db.scalars(select(Order).order_by(Order.id.desc()).offset(offset).limit(limit)).all()
 
 
