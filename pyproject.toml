@@ -1,0 +1,20 @@
+[build-system]
+requires=["setuptools>=69","wheel"]
+build-backend="setuptools.build_meta"
+[project]
+name="distributed-order-management-system"
+version="1.0.0"
+description="Reliable order and inventory API with idempotency and transactional outbox"
+readme="README.md"
+requires-python=">=3.11"
+dependencies=["fastapi>=0.110,<1.0","uvicorn[standard]>=0.27,<1.0","SQLAlchemy>=2.0,<3.0","pydantic>=2.6,<3.0","psycopg[binary]>=3.1,<4.0","redis>=5.0,<6.0","pika>=1.3,<2.0"]
+[project.optional-dependencies]
+dev=["pytest>=8.0","httpx>=0.27","ruff>=0.4"]
+[tool.setuptools.packages.find]
+include=["app*"]
+[tool.pytest.ini_options]
+testpaths=["tests"]
+addopts="-ra"
+[tool.ruff]
+line-length=100
+target-version="py311"
