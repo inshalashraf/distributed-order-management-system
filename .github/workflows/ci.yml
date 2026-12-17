@@ -22,6 +22,6 @@ jobs:
       - name: Validate Docker Compose configuration
         run: docker compose config --quiet
       - name: Lint
-        run: ruff check app tests
+        run: ruff check --select E4,E7,E9,F app tests
       - name: Test
         run: pytest -q
