@@ -2,9 +2,11 @@
 import json
 import logging
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 import pika
 from sqlalchemy import select
+
 from app.config import get_settings
 from app.database import SessionLocal, init_db
 from app.models import OutboxEvent
@@ -37,7 +39,7 @@ def publish_batch():
                     if confirmed is False:
                         raise RuntimeError("Broker did not confirm event")
                     event.status = "published"
-                    event.published_at = datetime.now(timezone.utc)
+                    event.published_at = datetime.now(UTC)
                     event.attempts += 1
                     event.last_error = None
                     count += 1
